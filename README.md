@@ -71,7 +71,9 @@ Since DSH 0.3, a plugin whose `engines.dsh` / DSH peer dependencies do not match
 
 ## Compatibility
 
-- DSH `^0.3.0-rc.1`.
+- DSH `^0.3.0-rc.1` - verified live on `0.3.0-rc.1` (Windows desktop build): the Settings
+  section renders, a fast check completed and reported 18 plugins / 2 failed / 2 missing /
+  2 updates, and the report panel reloaded its `lastCheck` from host state.
 - Requires the host `pluginManager` and `webServer` services; when they are absent the plugin steps aside quietly and the panel reports the missing service.
 - Pure ESM, zero runtime dependencies; the client is a hand-written module bundle, no build step.
 
@@ -81,6 +83,10 @@ Since DSH 0.3, a plugin whose `engines.dsh` / DSH peer dependencies do not match
 - **While a disabled-but-incompatible package sits in the profile, DSH rejects every new installation** and rolls the whole change back (`installation rejected: … is incompatible with dsh …`). That gate belongs to the host, not to Plugin Doctor; the panel labels such packages **incompatible** and offers an update or a version exemption. Until they are updated, exempted, or removed, nothing else can be installed either.
 - **The Electron build ships no usable `dsh` command** (the CLI lives inside `app.asar`). Install from the command line with a standalone `dsh`, or after quitting Desktop.
 - A version exemption is bound to one exact version (for example `@scope/name@1.2.3` on `0.3.0-rc.1`); updating the plugin means granting it again.
+- **A trap for plugin authors:** Cordis in 0.3.x only understands the array form
+  `export const inject = ['webServer']`. With `{ required, optional }` the fiber stays in
+  `pending` forever, no route is ever mounted, and nothing is logged. This plugin was
+  stuck that way at first.
 
 ## Development
 
