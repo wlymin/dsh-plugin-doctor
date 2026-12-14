@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin Doctor",
+    "description": "Diagnose and repair plugins that broke, became incompatible, or vanished after a DSH upgrade.",
+    "detail": "Checks installed plugins for load failures, version incompatibilities, removed market entries and available updates, and offers enable / disable / update-to-compatible-version actions. Supports scheduled checks and an auto-update allowlist."
+  }
+}

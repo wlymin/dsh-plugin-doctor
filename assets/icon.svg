@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="Plugin Doctor">
+  <defs>
+    <linearGradient id="pd-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3964fe"/>
+      <stop offset="1" stop-color="#1f3bb3"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pd-bg)"/>
+  <path d="M14 34h9l4-10 6 20 4-10h13" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48.5" cy="17.5" r="7.5" fill="#0f1a3d" stroke="#ffffff" stroke-width="2.6"/>
+  <path d="M48.5 13.6v4.4M48.5 21v.1" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

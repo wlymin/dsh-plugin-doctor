@@ -1,0 +1,61 @@
+{
+  "name": "dsh-plugin-doctor",
+  "version": "1.0.0",
+  "description": "Plugin health center for DeepSeek Harness: finds plugins that stopped working or became incompatible after a DSH upgrade, shows DSH-compatible updates, enables/disables and updates with one click, and can auto-update an allowlist. 插件体检：升级 DSH 后插件失效/不兼容/市场消失时，一键诊断、修复与更新。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./assets/icon.svg",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek-harness-desktop",
+    "plugin-doctor",
+    "plugin-health",
+    "plugin-update",
+    "diagnostics"
+  ],
+  "license": "MIT",
+  "author": "wlymin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wlymin/dsh-plugin-doctor.git"
+  },
+  "homepage": "https://github.com/wlymin/dsh-plugin-doctor",
+  "bugs": {
+    "url": "https://github.com/wlymin/dsh-plugin-doctor/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.1",
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/smoke-host.mjs && node test/smoke-client.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ],
+      "platform": "web"
+    }
+  }
+}
