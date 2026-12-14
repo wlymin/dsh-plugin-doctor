@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-doctor",
-  "version": "1.0.1",
-  "description": "Plugin health center for DeepSeek Harness: finds plugins that stopped working or became incompatible after a DSH upgrade, shows DSH-compatible updates, enables/disables and updates with one click, and can auto-update an allowlist. 插件体检：升级 DSH 后插件失效/不兼容/市场消失时，一键诊断、修复与更新。",
+  "version": "1.0.2",
+  "description": "Plugin health center for DeepSeek Harness: finds plugins that stopped working or became incompatible after a DSH upgrade, shows DSH-compatible updates, enables/disables and updates with one click, can auto-update an allowlist, and checks whether the plugin market page is still reachable. 插件体检：升级 DSH 后插件失效/不兼容/市场消失时，一键诊断、修复与更新，并检查市场页面是否真的还能打开。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

@@ -16,6 +16,20 @@ A plugin health center for **DeepSeek Harness (DSH)**. After every DSH upgrade, 
 
 Every decision comes from DSH's own `pluginManager` service. The plugin never writes your profile patch, `package.json` or lockfile itself.
 
+### Is the market still reachable?
+
+One extra line at the top of the panel answers the case a plugin list cannot: the market plugin is installed, yet the market page never shows up.
+
+| Verdict | Meaning |
+| --- | --- |
+| **page available** | The market's plugin row is mounted and its client entry is registered (the entry path is shown) |
+| **broken** | The row is load-failed / incompatible / missing files / disabled, so the page cannot appear |
+| **page missing** | The row is alive but no client entry is registered, or the entry path returns 404 |
+| **not installed** | No market bundle in the profile (add its name to `settings.marketNames` if it was renamed) |
+| **cannot tell** | The host exposes no `clientModules` service, or probing is not allowed here |
+
+The check is read-only: it never reinstalls or edits the market plugin.
+
 ## Install
 
 ### Desktop

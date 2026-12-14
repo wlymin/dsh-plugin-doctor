@@ -278,6 +278,7 @@ for (const route of routes.values()) {
   assert.equal(report.counts.missing, 1)
   assert.equal(res.json.state.lastCheck.status, 'ok')
   assert.equal(res.json.state.lastCheck.scope, 'deep')
+  assert.equal(report.market.verdict, 'absent', 'no market-looking bundle in the fake profile')
 }
 
 // state is persisted, and a second read serves the cached report
@@ -392,6 +393,117 @@ for (const route of routes.values()) {
   await promise
   assert.equal(res.statusCode, 503)
   assert.match(res.json.error, /pluginManager/)
+}
+
+// ── scheduled tick respects settings ────────────────────────────────────────
+{
+  assert.ok(intervals.length >= 1, 'timer.interval registered')
+  assert.equal(intervals[0].ms, 30 * 60 * 1000)
+}
+
+// ── market availability probe ───────────────────────────────────────────────
+{
+  const marketBundles = (enabled) => [
+    {
+      name: 'dshmarket',
+      official: false,
+      availability: 'profile',
+      installed: true,
+      enabled,
+      removable: true,
+      version: '1.0.0',
+      update: 'registry',
+      rows: [{ rowId: 'row-market', moduleName: 'dshmarket', entryId: 'e-market' }],
+    },
+  ]
+
+  const marketRoutes = new Map()
+
+  const makeMarketCtx = (options) => ({
+    get(key) {
+      if (key === 'webServer') return { register: (route) => (marketRoutes.set(route.path, route), () => {}) }
+      if (key === 'pluginManager') {
+        return {
+          async listPlugins() {
+            return [
+              {
+                entryId: 'e-market',
+                moduleName: 'dshmarket',
+                enabled: options.enabled,
+                fiberPhase: options.enabled ? 'active' : 'disposed',
+              },
+            ]
+          },
+          async listBundles() {
+            return marketBundles(options.enabled)
+          },
+          async listVersions() {
+            return { status: 'listed', installed: '1.0.0', registry: null, attempts: [], omitted: 0, versions: [] }
+          },
+        }
+      }
+      if (key === 'clientModules') return options.clientModules
+      if (key === 'timer') return { interval: () => () => {} }
+      return undefined
+    },
+    inject() {
+      return { dispose() {} }
+    },
+    effect() {
+      return () => {}
+    },
+  })
+
+  const runCheck = async (options) => {
+    marketRoutes.clear()
+    plugin.apply(makeMarketCtx(options))
+    const route = marketRoutes.get('/dsh-plugin-doctor/command')
+    assert.ok(route, 'command route registered on the market host')
+    const req = makeReq('POST', '/dsh-plugin-doctor/command', {})
+    const res = makeRes()
+    const promise = route.handler(req, res)
+    setImmediate(() => {
+      req.emit('data', Buffer.from(JSON.stringify({ op: 'check' })))
+      req.emit('end')
+    })
+    await promise
+    assert.equal(res.statusCode, 200, res.body)
+    return res.json.report.market
+  }
+
+  const healthy = await runCheck({ enabled: true, clientModules: undefined })
+  assert.equal(healthy.verdict, 'unknown', 'no clientModules service means it cannot tell')
+  assert.match(healthy.detail, /clientModules/)
+
+  const registered = await runCheck({
+    enabled: true,
+    clientModules: {
+      clientPath: (id) => (id === 'dshmarket' ? '/dshmarket/client.js' : undefined),
+    },
+  })
+  assert.equal(registered.verdict, 'ok')
+  assert.equal(registered.clientModule.path, '/dshmarket/client.js')
+  assert.equal(registered.mounted, 'unknown', 'no origin on the fake web server')
+
+  const unregistered = await runCheck({
+    enabled: true,
+    clientModules: { clientPath: () => undefined },
+  })
+  assert.equal(unregistered.verdict, 'page-missing')
+  assert.match(unregistered.detail, /客户端入口/)
+
+  const graphOnly = await runCheck({
+    enabled: true,
+    clientModules: {
+      graph: () => ({ rows: [{ id: 'dshmarket', kind: 'client' }] }),
+      clientPath: (id) => (id === 'dshmarket' ? '/dshmarket/client.js' : undefined),
+    },
+  })
+  assert.equal(graphOnly.verdict, 'ok', 'ids found in the boot graph are probed too')
+
+  const broken = await runCheck({ enabled: false, clientModules: undefined })
+  assert.equal(broken.verdict, 'broken')
+  assert.match(broken.detail, /dshmarket/)
 }
 
 // ── scheduled tick respects settings ────────────────────────────────────────
