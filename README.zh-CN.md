@@ -6,6 +6,10 @@
 
 [English README](./README.md)
 
+![插件体检面板：市场判定、统计、每个插件的状态与一键操作](docs/panel.png)
+
+<sub>截图取自 DSH 0.3.0-rc.1 Windows 桌面版，路径里的用户名已打码。</sub>
+
 ---
 
 ## 它解决什么问题
@@ -127,6 +131,7 @@ lib/index.js          # 宿主：体检、路由、定时任务、状态文件
 lib/client.js         # 客户端：设置 → 插件体检 面板
 locale/{zh,en}.json   # 插件详情页文案
 assets/icon.svg       # 插件图标（64×64）
+docs/panel.png        # README 里的面板截图
 test/                 # 无依赖冒烟测试
 ```
 

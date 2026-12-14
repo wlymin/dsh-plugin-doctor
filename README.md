@@ -4,6 +4,10 @@ A plugin health center for **DeepSeek Harness (DSH)**. After every DSH upgrade, 
 
 [中文说明](./README.zh-CN.md)
 
+![The panel: market verdict, counters, and one-click actions per plugin](docs/panel.png)
+
+<sub>Screenshot from DSH 0.3.0-rc.1 on Windows; the username in the path is blurred.</sub>
+
 ## What it catches
 
 | Symptom | What the panel shows | One-click fix |
@@ -119,6 +123,7 @@ lib/index.js          # host: diagnosis, routes, scheduler, state file
 lib/client.js         # client: Settings → Plugin Doctor panel
 locale/{zh,en}.json   # plugin detail metadata
 assets/icon.svg       # plugin icon (64×64)
+docs/panel.png        # panel screenshot used by this README
 test/                 # dependency-free smoke tests
 ```
 
