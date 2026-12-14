@@ -71,16 +71,26 @@ Since DSH 0.3, a plugin whose `engines.dsh` / DSH peer dependencies do not match
 
 ## Compatibility
 
-- DSH `^0.3.0-rc.1` (verified on 0.3.0-rc.1).
+- DSH `^0.3.0-rc.1`.
 - Requires the host `pluginManager` and `webServer` services; when they are absent the plugin steps aside quietly and the panel reports the missing service.
 - Pure ESM, zero runtime dependencies; the client is a hand-written module bundle, no build step.
+
+## Known limitations
+
+- **Restart DSH once after installing.** The plugin manager answers `restart-required` for a newly installed or relocated package; until that restart `/dsh-plugin-doctor/*` stays 404 and the settings section does not appear. The same holds after an update.
+- **While a disabled-but-incompatible package sits in the profile, DSH rejects every new installation** and rolls the whole change back (`installation rejected: … is incompatible with dsh …`). That gate belongs to the host, not to Plugin Doctor; the panel labels such packages **incompatible** and offers an update or a version exemption. Until they are updated, exempted, or removed, nothing else can be installed either.
+- **The Electron build ships no usable `dsh` command** (the CLI lives inside `app.asar`). Install from the command line with a standalone `dsh`, or after quitting Desktop.
+- A version exemption is bound to one exact version (for example `@scope/name@1.2.3` on `0.3.0-rc.1`); updating the plugin means granting it again.
 
 ## Development
 
 ```bash
 node test/smoke-host.mjs     # host half: fake DSH host, exercises every route
 node test/smoke-client.mjs   # client half: fake __ModuleLoader__, mounts the panel
+node test/verify-live.mjs    # live check against a running DSH (default http://127.0.0.1:53418)
 ```
+
+`verify-live.mjs` also accepts `DSH_URL` / `DSH_COOKIE`; an unauthenticated run reporting 401/403 means the route is mounted and the guard is working.
 
 ```
 package.json          # dsh.bundle / dsh.client declaration, engines.dsh

@@ -78,16 +78,26 @@ DSH 0.3 起，插件的 `engines.dsh` / DSH peer 依赖与当前版本不匹配�
 
 ## 兼容性
 
-- DSH `^0.3.0-rc.1`（在 0.3.0-rc.1 上验证）。
+- DSH `^0.3.0-rc.1`。
 - 需要宿主提供 `pluginManager` 与 `webServer`；缺少时直接退出而不报错（面板会提示服务不可用）。
 - 纯 ESM、零运行时依赖；客户端是手写 module bundle，不需要构建步骤。
+
+## 已知限制
+
+- **装完要重启一次。** DSH 的插件管理器对「新装/换路径」的包给出 `restart-required`，重启前 `/dsh-plugin-doctor/*` 会一直是 404，面板也不会出现。更新插件后同理。
+- **profile 里存在「已停用且不兼容」的包时，DSH 会拒绝任何新安装**，并把整次改动回滚（`installation rejected: … is incompatible with dsh …`）。这是宿主的行为，不是插件体检造成的；面板会把这类包标成**不兼容**，并给出更新 / 版本豁免两条出路。在把它们更新到兼容版本（或加精确版本豁免、或移除）之前，其他插件都装不进来。
+- **Electron 打包版没有可用的 `dsh` 命令**（CLI 封在 `app.asar` 内）。命令行安装请用独立安装的 `dsh`，或在 Desktop 退出后执行。
+- 版本豁免按**精确版本**生效（例如只对 `@scope/name@1.2.3` + `0.3.0-rc.1`），升级插件后需要重新授予。
 
 ## 开发
 
 ```bash
 node test/smoke-host.mjs     # 宿主半边：起假宿主、跑全部路由
 node test/smoke-client.mjs   # 客户端半边：用假 __ModuleLoader__ 加载并挂载面板
+node test/verify-live.mjs    # 对正在运行的 DSH 做真实联调（默认 http://127.0.0.1:53418）
 ```
+
+`verify-live.mjs` 也可以用环境变量 `DSH_URL` / `DSH_COOKIE` 指向别的实例；未登录时会看到 401/403 —— 那说明路由挂上了、守卫也在工作。
 
 目录：
 
