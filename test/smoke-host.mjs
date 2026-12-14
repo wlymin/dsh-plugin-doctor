@@ -218,7 +218,10 @@ const webServer = {
 plugin.apply(ctx)
 
 assert.equal(plugin.name, 'dsh-plugin-doctor')
-assert.deepEqual(plugin.inject.required, ['webServer', 'pluginManager'])
+  // Cordis in this DSH build only understands the array form; the object form
+  // ({required, optional}) leaves the fiber stuck in `pending` forever.
+  assert.ok(Array.isArray(plugin.inject), 'inject must be a plain array for DSH 0.3.x')
+  assert.deepEqual(plugin.inject, ['webServer', 'pluginManager'])
 
 assert.deepEqual([...routes.keys()].sort(), [
   '/dsh-plugin-doctor/command',
