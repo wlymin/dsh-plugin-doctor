@@ -425,6 +425,7 @@ for (const route of routes.values()) {
       if (key === 'pluginManager') {
         return {
           async listPlugins() {
+            if (options.degraded) throw new Error('boom')
             return [
               {
                 entryId: 'e-market',
@@ -504,6 +505,10 @@ for (const route of routes.values()) {
   const broken = await runCheck({ enabled: false, clientModules: undefined })
   assert.equal(broken.verdict, 'broken')
   assert.match(broken.detail, /dshmarket/)
+
+  const degraded = await runCheck({ enabled: true, degraded: true, clientModules: undefined })
+  assert.equal(degraded.verdict, 'unknown', 'a degraded plugin list must not be reported as broken')
+  assert.match(degraded.detail, /降级/)
 }
 
 // ── scheduled tick respects settings ────────────────────────────────────────
